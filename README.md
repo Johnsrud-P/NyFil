@@ -2,9 +2,16 @@
 
 NyFil er en liten macOS-app som legger til et **NyFil**-valg i høyreklikkmenyen i Finder.
 
+<p align="center">
+  <img src="Bilder/meny.png" alt="NyFil-menyen i Finder" width="520">
+</p>
+
 - **Ny fil**: opprett en tom Excel-arbeidsbok (.xlsx), et Word-dokument (.docx), en PowerPoint-presentasjon (.pptx) eller en tekstfil (.txt) i mappen du står i. Excel-filen kan du gi navn med en gang.
-- **Flytt til**: flytt markerte filer og mapper til en av de sist brukte mappene eller til en mappe du velger. Eksisterende filer blir aldri overskrevet. Ved navnekollisjon får filen et nummer.
+- **Endre navn …**: gi nytt navn til en fil eller mappe i en enkel dialog. Navnet er markert, Enter bekrefter og Esc avbryter. Filendelsen beholdes automatisk, så du skriver bare selve navnet.
+- **Flytt til**: flytt markerte filer og mapper til en av de sist brukte mappene eller til en mappe du velger.
 - **Kopier sti**: kopier den fulle stien til filer, mapper eller mappen du står i.
+
+Eksisterende filer blir aldri overskrevet. Ved flytting får filen et nummer hvis navnet er tatt, og ved navnebytte får du beskjed om å velge et annet navn.
 
 Appen og menyene er på norsk bokmål. Den krever macOS 13 eller nyere.
 
@@ -17,6 +24,9 @@ Appen og menyene er på norsk bokmål. Den krever macOS 13 eller nyere.
    - Gå til **Systeminnstillinger → Personvern og sikkerhet**, bla ned og trykk **Åpne likevel** ved NyFil.
    - Åpne appen igjen og bekreft.
 4. Trykk **Åpne innstillinger for Finder-utvidelser** i appen og slå på NyFil.
+
+   <img src="Bilder/app.png" alt="NyFil-vinduet" width="400">
+
 5. Høyreklikk i en mappe i Finder og velg **NyFil**.
 
 Appen virker på både Apple Silicon og Intel.

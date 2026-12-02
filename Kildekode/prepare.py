@@ -17,8 +17,8 @@ for directory in (app / "MacOS", app / "Resources", extension / "MacOS", resourc
 
 base = {
     "CFBundleDevelopmentRegion": "nb",
-    "CFBundleShortVersionString": "1.2.1",
-    "CFBundleVersion": "4",
+    "CFBundleShortVersionString": "1.3",
+    "CFBundleVersion": "5",
     "CFBundleName": "NyFil",
     "CFBundleDisplayName": "NyFil",
     "LSMinimumSystemVersion": "13.0",

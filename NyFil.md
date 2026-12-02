@@ -1,19 +1,19 @@
 # NyFil
 
-NyFil er en lokal macOS-app med en Finder Sync-utvidelse. Høyreklikk i Finder og velg **NyFil**. Alle valg ligger samlet der. I en mappe kan du opprette en tom Excel-arbeidsbok (.xlsx), et Word-dokument (.docx), en PowerPoint-presentasjon (.pptx) eller en tekstfil (.txt). Nederst i samme meny ligger **Flytt til** (for markerte filer og mapper) og **Kopier sti**. Appen og Finder-menyen bruker norsk bokmål. Visningsnavnet er «NyFil», men filnavn, kjørbare filer og ID-er heter fortsatt `Nyfil`.
+NyFil er en lokal macOS-app med en Finder Sync-utvidelse. Høyreklikk i Finder og velg **NyFil**. Alle valg ligger samlet der. I en mappe kan du opprette en tom Excel-arbeidsbok (.xlsx), et Word-dokument (.docx), en PowerPoint-presentasjon (.pptx) eller en tekstfil (.txt). Nederst i samme meny ligger **Endre navn …** (én markert fil eller mappe), **Flytt til** (markerte filer og mapper) og **Kopier sti**. NyFil åpner aldri Finder-vinduer etter opprettelse eller navnebytte. Appen og Finder-menyen bruker norsk bokmål. Visningsnavnet er «NyFil», men filnavn, kjørbare filer og ID-er heter fortsatt `Nyfil`.
 
 ## Prosjektfiler
 
-- `Kildekode/FinderExtension.swift` bygger Finder-menyen og viser navnedialogen for Excel. «Velg mappe …» åpner hovedappen med `nyfil://flytt?sti=…`, fordi en sandkasset Finder-utvidelse ikke får vise NSOpenPanel.
+- `Kildekode/FinderExtension.swift` bygger Finder-menyen og viser én felles navnedialog for nye Excel-filer og «Endre navn …». «Velg mappe …» åpner hovedappen med `nyfil://flytt?sti=…`, fordi en sandkasset Finder-utvidelse ikke får vise NSOpenPanel.
 - `Kildekode/FileMove.swift` flytter filer og husker de fem sist brukte målmappene i `~/Library/Application Support/NyFil/nylige-mapper.json`, som både appen og utvidelsen bruker. Flytting skal aldri overskrive. Ved navnekollisjon får objektet et nummer.
-- `Kildekode/FileCreation.swift` oppretter og gir nytt navn til filer. Ved opprettelse får duplikater et nummer. Navnebytte skal bevare filinnholdet og aldri overskrive en eksisterende fil.
+- `Kildekode/FileCreation.swift` oppretter filer, og `FileRenamer` gir nytt navn til alle filer og mapper og beholder filendelsen. Ved opprettelse får duplikater et nummer. Navnebytte skal bevare filinnholdet og aldri overskrive en eksisterende fil.
 - `Kildekode/Nyfil.swift` viser status og åpner innstillingene for Finder-utvidelser. Når appen åpnes med en flytte-URL, viser den mappevelgeren, flytter og avslutter uten å vise vinduet.
 - `Kildekode/build.sh` bygger appen og utvidelsen. `prepare.py` lager pakkemetadata og Office-maler. `Icon.swift` og `package_icon.py` lager appikonet.
-- `Bygg/` inneholder én mappe per versjon (`1.0`, `1.1`, `1.2`) for tilbakeføring. Når et testbygg er godkjent og installert, gi det versjonsnavnet og fjern eldre testbygg. `Testfiler/` inneholder testskriptene `Check.swift`, `RenameCheck.swift` og `MoveCheck.swift`, pluss lokale testresultater som ikke ligger i git.
+- `Bygg/` brukes bare midlertidig under bygging. Ferdige `.app`-er må ikke bli liggende der: macOS registrerer Finder-utvidelsen i alle kopier den finner, og da vises NyFil flere ganger i menyen. Etter installering: lag ZIP i `Utgivelser/NyFil-<versjon>.zip`, kjør `pluginkit -r` på testbyggets `.appex`, avregistrer appen med `lsregister -u` og kast testbygget. `Utgivelser/` (ikke i git) har ZIP-filene for tilbakeføring. `Bilder/` har skjermbildene som README bruker. `Testfiler/` inneholder testskriptene `Check.swift`, `RenameCheck.swift` og `MoveCheck.swift`, pluss lokale testresultater som ikke ligger i git.
 
 ## Nåværende oppførsel
 
-Versjon 1.2.1 er installert i `/Applications/Nyfil.app`. Brukeren har bekreftet at Excel-dialogen fungerer i Finder. Dialogen åpnes etter opprettelse og markerer navnet. Enter bekrefter navnet. Esc beholder standardnavnet. Word- og tekstfiler opprettes direkte. App-ID-en er `no.nyfil.mac` og utvidelsens ID er `no.nyfil.mac.finder`.
+Versjon 1.3 er installert i `/Applications/Nyfil.app`. Brukeren har bekreftet at Excel-dialogen fungerer i Finder. Dialogen åpnes etter opprettelse og markerer navnet. Enter bekrefter navnet. Esc beholder standardnavnet. Word- og tekstfiler opprettes direkte. App-ID-en er `no.nyfil.mac` og utvidelsens ID er `no.nyfil.mac.finder`.
 
 ## Bygg og verifisering
 

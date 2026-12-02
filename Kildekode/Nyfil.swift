@@ -145,8 +145,9 @@ private struct SetupView: View {
                      : "Åpne innstillingene for Finder-utvidelser og slå på NyFil.")
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Excel  ·  Word  ·  PowerPoint  ·  Tekst  ·  Flytt til  ·  Kopier sti")
+                Text("Ny fil: Excel  ·  Word  ·  PowerPoint  ·  Tekst\nEndre navn  ·  Flytt til  ·  Kopier sti")
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Button("Åpne innstillinger for Finder-utvidelser") {

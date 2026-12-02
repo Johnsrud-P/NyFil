@@ -40,6 +40,11 @@ final class NyfilFinderExtension: FIFinderSync {
                 addNewFileItems(to: options)
                 options.addItem(.separator())
             }
+            if selected.count == 1 {
+                let rename = NSMenuItem(title: "Endre navn …", action: #selector(renameItem(_:)), keyEquivalent: "")
+                rename.target = self
+                options.addItem(rename)
+            }
             options.addItem(moveItem(for: selected))
             options.addItem(copyPathItem(count: selected.count))
         case .contextualMenuForSidebar:
@@ -164,14 +169,12 @@ final class NyfilFinderExtension: FIFinderSync {
               let folder = controller.targetedURL(), folder.isFileURL else { return }
 
         do {
+            // Finder viser den nye filen selv. Vi åpner ikke noe Finder-vindu.
             let newFile = try kind.create(in: folder, resources: Bundle(for: NyfilFinderExtension.self))
             if kind == .excel {
                 DispatchQueue.main.async {
-                    let finalFile = self.promptForExcelName(newFile)
-                    NSWorkspace.shared.activateFileViewerSelecting([finalFile])
+                    _ = self.promptForName(newFile, isNewExcelFile: true)
                 }
-            } else {
-                NSWorkspace.shared.activateFileViewerSelecting([newFile])
             }
         } catch {
             logger.error("Kunne ikke opprette fil: \(error.localizedDescription, privacy: .public)")
@@ -179,21 +182,34 @@ final class NyfilFinderExtension: FIFinderSync {
         }
     }
 
+    @objc private func renameItem(_ sender: NSMenuItem) {
+        guard let items = controller.selectedItemURLs(), items.count == 1 else { return }
+        DispatchQueue.main.async {
+            _ = self.promptForName(items[0], isNewExcelFile: false)
+        }
+    }
+
+    /// Samme navnedialog for nye Excel-filer og for «Endre navn …».
+    /// Navnet markeres, Enter bekrefter og Esc avbryter. Filendelsen beholdes.
     @MainActor
-    private func promptForExcelName(_ file: URL) -> URL {
+    private func promptForName(_ file: URL, isNewExcelFile: Bool) -> URL {
         let app = NSApplication.shared
         if app.activationPolicy() == .prohibited {
             app.setActivationPolicy(.accessory)
         }
 
-        var proposedName = file.deletingPathExtension().lastPathComponent
-        var message = "Skriv inn navnet på Excel-filen."
+        let ext = isNewExcelFile ? FileKind.excel.fileExtension : FileRenamer.keptExtension(of: file)
+        var proposedName = isNewExcelFile ? file.deletingPathExtension().lastPathComponent : FileRenamer.editableName(of: file)
+        let defaultMessage = isNewExcelFile
+            ? "Skriv inn navnet på Excel-filen."
+            : (ext.isEmpty ? "Skriv inn det nye navnet." : "Skriv inn det nye navnet. Filendelsen .\(ext) beholdes.")
+        var message = defaultMessage
         while true {
             let alert = NSAlert()
-            alert.messageText = "Gi Excel-filen et navn"
+            alert.messageText = isNewExcelFile ? "Gi Excel-filen et navn" : "Endre navn på «\(file.lastPathComponent)»"
             alert.informativeText = message
-            alert.addButton(withTitle: "Bytt navn")
-            alert.addButton(withTitle: "Behold navnet").keyEquivalent = "\u{1B}"
+            alert.addButton(withTitle: isNewExcelFile ? "Bytt navn" : "Endre navn")
+            alert.addButton(withTitle: isNewExcelFile ? "Behold navnet" : "Avbryt").keyEquivalent = "\u{1B}"
 
             let field = NSTextField(string: proposedName)
             field.frame = NSRect(x: 0, y: 0, width: 270, height: 24)
@@ -208,9 +224,9 @@ final class NyfilFinderExtension: FIFinderSync {
             guard alert.runModal() == .alertFirstButtonReturn else { return file }
             proposedName = field.stringValue
             do {
-                return try FileKind.excel.rename(file, to: proposedName)
+                return try FileRenamer.rename(file, to: proposedName, keepingExtension: ext)
             } catch let error as CocoaError where error.code == .fileWriteFileExists {
-                message = "En fil med dette navnet finnes allerede. Velg et annet navn."
+                message = "Noe med dette navnet finnes allerede. Velg et annet navn."
             } catch {
                 message = error.localizedDescription
             }
