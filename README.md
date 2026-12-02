@@ -6,10 +6,12 @@ NyFil er en liten macOS-app som legger til et **NyFil**-valg i høyreklikkmenyen
   <img src="Bilder/meny.png" alt="NyFil-menyen i Finder" width="520">
 </p>
 
-- **Ny fil**: opprett en tom Excel-arbeidsbok (.xlsx), et Word-dokument (.docx), en PowerPoint-presentasjon (.pptx) eller en tekstfil (.txt) i mappen du står i. Excel-filen kan du gi navn med en gang.
+- **Ny fil**: opprett en tom Excel-arbeidsbok (.xlsx), et Word-dokument (.docx), en PowerPoint-presentasjon (.pptx) eller en tekstfil (.txt) i mappen du står i. Du kan også slå på Markdown (.md), CSV (.csv), RTF (.rtf), HTML (.html) og JSON (.json). Excel-filen kan du gi navn med en gang.
 - **Endre navn …**: gi nytt navn til en fil eller mappe i en enkel dialog. Navnet er markert, Enter bekrefter og Esc avbryter. Filendelsen beholdes automatisk, så du skriver bare selve navnet.
 - **Flytt til**: flytt markerte filer og mapper til en av de sist brukte mappene eller til en mappe du velger.
 - **Kopier sti**: kopier den fulle stien til filer, mapper eller mappen du står i.
+
+I NyFil-vinduet krysser du av for hvilke filtyper og handlinger som skal vises i menyen, så du bare har det du trenger.
 
 Eksisterende filer blir aldri overskrevet. Ved flytting får filen et nummer hvis navnet er tatt, og ved navnebytte får du beskjed om å velge et annet navn.
 
@@ -25,7 +27,7 @@ Appen og menyene er på norsk bokmål. Den krever macOS 13 eller nyere.
    - Åpne appen igjen og bekreft.
 4. Trykk **Åpne innstillinger for Finder-utvidelser** i appen og slå på NyFil.
 
-   <img src="Bilder/app.png" alt="NyFil-vinduet" width="400">
+   <img src="Bilder/app.png" alt="NyFil-vinduet med avkrysninger for filtyper og handlinger" width="400">
 
 5. Høyreklikk i en mappe i Finder og velg **NyFil**.
 

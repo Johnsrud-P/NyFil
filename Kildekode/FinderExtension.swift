@@ -26,34 +26,44 @@ final class NyfilFinderExtension: FIFinderSync {
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         guard let target = controller.targetedURL(), target.isFileURL else { return nil }
+        let settings = NyfilSettings.load()
+        let kinds = settings.enabledKinds
         let options = NSMenu(title: "NyFil")
+
+        /// Legger til en skillelinje bare når det kommer noe etter filtypene.
+        func addActions(_ items: [NSMenuItem]) {
+            guard !items.isEmpty else { return }
+            if options.numberOfItems > 0 { options.addItem(.separator()) }
+            items.forEach(options.addItem)
+        }
 
         switch menuKind {
         case .contextualMenuForContainer:
-            addNewFileItems(to: options)
-            options.addItem(.separator())
-            options.addItem(copyPathItem(count: 1))
+            addNewFileItems(kinds, to: options)
+            addActions(settings.showCopyPath ? [copyPathItem(count: 1)] : [])
         case .contextualMenuForItems:
             let selected = controller.selectedItemURLs() ?? []
             guard !selected.isEmpty else { return nil }
             if selected.count == 1, isPlainFolder(target) {
-                addNewFileItems(to: options)
-                options.addItem(.separator())
+                addNewFileItems(kinds, to: options)
             }
-            if selected.count == 1 {
+            var actions: [NSMenuItem] = []
+            if settings.showRename, selected.count == 1 {
                 let rename = NSMenuItem(title: "Endre navn …", action: #selector(renameItem(_:)), keyEquivalent: "")
                 rename.target = self
-                options.addItem(rename)
+                actions.append(rename)
             }
-            options.addItem(moveItem(for: selected))
-            options.addItem(copyPathItem(count: selected.count))
+            if settings.showMove { actions.append(moveItem(for: selected)) }
+            if settings.showCopyPath { actions.append(copyPathItem(count: selected.count)) }
+            addActions(actions)
         case .contextualMenuForSidebar:
             guard isPlainFolder(target) else { return nil }
-            addNewFileItems(to: options)
+            addNewFileItems(kinds, to: options)
         default:
             return nil
         }
 
+        guard options.numberOfItems > 0 else { return nil }
         let root = NSMenuItem(title: "NyFil", action: nil, keyEquivalent: "")
         root.submenu = options
         let menu = NSMenu()
@@ -66,8 +76,8 @@ final class NyfilFinderExtension: FIFinderSync {
         return values?.isDirectory == true && values?.isPackage != true
     }
 
-    private func addNewFileItems(to menu: NSMenu) {
-        for kind in FileKind.allCases {
+    private func addNewFileItems(_ kinds: [FileKind], to menu: NSMenu) {
+        for kind in kinds {
             let item = NSMenuItem(title: kind.title, action: #selector(createFile(_:)), keyEquivalent: "")
             item.target = self
             item.tag = kind.rawValue

@@ -10,7 +10,7 @@ enum FileNameError: LocalizedError {
 }
 
 enum FileKind: Int, CaseIterable {
-    case excel, word, powerPoint, text
+    case excel, word, powerPoint, text, markdown, csv, rtf, html, json
 
     var title: String {
         switch self {
@@ -18,6 +18,26 @@ enum FileKind: Int, CaseIterable {
         case .word: "Word-dokument (.docx)"
         case .powerPoint: "PowerPoint-presentasjon (.pptx)"
         case .text: "Tekstfil (.txt)"
+        case .markdown: "Markdown-fil (.md)"
+        case .csv: "CSV-fil (.csv)"
+        case .rtf: "RTF-dokument (.rtf)"
+        case .html: "HTML-fil (.html)"
+        case .json: "JSON-fil (.json)"
+        }
+    }
+
+    /// Kort navn til avkrysningene i NyFil-vinduet.
+    var shortTitle: String {
+        switch self {
+        case .excel: "Excel"
+        case .word: "Word"
+        case .powerPoint: "PowerPoint"
+        case .text: "Tekst (.txt)"
+        case .markdown: "Markdown (.md)"
+        case .csv: "CSV (.csv)"
+        case .rtf: "RTF (.rtf)"
+        case .html: "HTML (.html)"
+        case .json: "JSON (.json)"
         }
     }
 
@@ -27,6 +47,11 @@ enum FileKind: Int, CaseIterable {
         case .word: "Nytt Word-dokument"
         case .powerPoint: "Ny PowerPoint-presentasjon"
         case .text: "Ny tekstfil"
+        case .markdown: "Ny Markdown-fil"
+        case .csv: "Ny CSV-fil"
+        case .rtf: "Nytt RTF-dokument"
+        case .html: "Ny HTML-fil"
+        case .json: "Ny JSON-fil"
         }
     }
 
@@ -36,6 +61,50 @@ enum FileKind: Int, CaseIterable {
         case .word: "docx"
         case .powerPoint: "pptx"
         case .text: "txt"
+        case .markdown: "md"
+        case .csv: "csv"
+        case .rtf: "rtf"
+        case .html: "html"
+        case .json: "json"
+        }
+    }
+
+    /// De fire opprinnelige filtypene vises som standard. De nye slås på i NyFil-vinduet.
+    var enabledByDefault: Bool {
+        switch self {
+        case .excel, .word, .powerPoint, .text: true
+        default: false
+        }
+    }
+
+    /// Innholdet i en ny fil. Office-filer kopieres fra maler i utvidelsen.
+    func content(resources: Bundle) throws -> Data {
+        switch self {
+        case .excel, .word, .powerPoint:
+            guard let template = resources.url(forResource: "Tom", withExtension: fileExtension) else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            return try Data(contentsOf: template)
+        case .text, .markdown, .csv:
+            return Data()
+        case .rtf:
+            return Data("{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0 Helvetica;}}\\f0\\fs24 }\n".utf8)
+        case .html:
+            return Data("""
+            <!doctype html>
+            <html lang="nb">
+            <head>
+              <meta charset="utf-8">
+              <title></title>
+            </head>
+            <body>
+
+            </body>
+            </html>
+
+            """.utf8)
+        case .json:
+            return Data("{}\n".utf8)
         }
     }
 
@@ -44,15 +113,7 @@ enum FileKind: Int, CaseIterable {
     }
 
     func create(in directory: URL, resources: Bundle) throws -> URL {
-        let content: Data
-        if self == .text {
-            content = Data()
-        } else {
-            guard let template = resources.url(forResource: "Tom", withExtension: fileExtension) else {
-                throw CocoaError(.fileNoSuchFile)
-            }
-            content = try Data(contentsOf: template)
-        }
+        let content = try content(resources: resources)
 
         var number = 1
         while true {

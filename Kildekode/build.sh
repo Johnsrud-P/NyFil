@@ -25,10 +25,10 @@ mkdir -p "$parts"
 for arch in arm64 x86_64; do
     target="$arch-apple-macos13.0"
     xcrun swiftc -O -parse-as-library -target "$target" -module-name Nyfil \
-        "$src/Nyfil.swift" "$src/FileMove.swift" -o "$parts/Nyfil-$arch"
+        "$src/Nyfil.swift" "$src/FileMove.swift" "$src/FileCreation.swift" "$src/Settings.swift" -o "$parts/Nyfil-$arch"
     xcrun swiftc -O -parse-as-library -target "$target" -module-name NyfilFinder \
         -Xlinker -e -Xlinker _NSExtensionMain \
-        "$src/FinderExtension.swift" "$src/FileCreation.swift" "$src/FileMove.swift" -o "$parts/NyfilFinder-$arch"
+        "$src/FinderExtension.swift" "$src/FileCreation.swift" "$src/FileMove.swift" "$src/Settings.swift" -o "$parts/NyfilFinder-$arch"
 done
 lipo -create "$parts/Nyfil-arm64" "$parts/Nyfil-x86_64" -output "$app/Contents/MacOS/Nyfil"
 lipo -create "$parts/NyfilFinder-arm64" "$parts/NyfilFinder-x86_64" -output "$extension/Contents/MacOS/NyfilFinder"

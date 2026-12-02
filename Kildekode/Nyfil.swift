@@ -122,9 +122,12 @@ final class NyfilApp: NSObject, NSApplicationDelegate {
 
 private struct SetupView: View {
     @State private var enabled = FIFinderSyncController.isExtensionEnabled
+    @State private var settings = NyfilSettings.load()
+
+    private let columns = [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
@@ -139,23 +142,46 @@ private struct SetupView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text(enabled
-                     ? "Høyreklikk i en mappe eller på filer i Finder og velg NyFil."
-                     : "Åpne innstillingene for Finder-utvidelser og slå på NyFil.")
-                    .font(.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Ny fil: Excel  ·  Word  ·  PowerPoint  ·  Tekst\nEndre navn  ·  Flytt til  ·  Kopier sti")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text(enabled
+                 ? "Høyreklikk i en mappe eller på filer i Finder og velg NyFil."
+                 : "Åpne innstillingene for Finder-utvidelser og slå på NyFil.")
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Ny fil").font(.headline)
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+                    ForEach(FileKind.allCases, id: \.self) { kind in
+                        Toggle(kind.shortTitle, isOn: Binding(
+                            get: { settings.isEnabled(kind) },
+                            set: { settings.set(kind, enabled: $0) }
+                        ))
+                        .toggleStyle(.checkbox)
+                    }
+                }
             }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Handlinger").font(.headline)
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 6) {
+                    Toggle("Endre navn", isOn: $settings.showRename).toggleStyle(.checkbox)
+                    Toggle("Flytt til", isOn: $settings.showMove).toggleStyle(.checkbox)
+                    Toggle("Kopier sti", isOn: $settings.showCopyPath).toggleStyle(.checkbox)
+                }
+            }
+
+            Text("Endringer gjelder neste gang du høyreklikker.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
             Button("Åpne innstillinger for Finder-utvidelser") {
                 FIFinderSyncController.showExtensionManagementInterface()
             }
         }
         .padding(26)
-        .frame(width: 400, alignment: .leading)
+        .frame(width: 420, alignment: .leading)
+        .onChange(of: settings) { newValue in
+            newValue.save()
+        }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
             enabled = FIFinderSyncController.isExtensionEnabled
         }
